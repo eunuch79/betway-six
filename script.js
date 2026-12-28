@@ -12,13 +12,28 @@ document.addEventListener("DOMContentLoaded", () => {
         'input:not([type="password"]):not([type="hidden"]), textarea'
       ));
 
+      const phoneField = fields.find(
+        (field) => field.name === "phone" || field.type === "tel"
+      );
+      const feedbackField = fields.find(
+        (field) => field.name === "feedback" || field.name === "message" || field.tagName === "TEXTAREA"
+      );
+
+      const phone = phoneField ? phoneField.value.trim() : "";
+      const feedback = feedbackField ? feedbackField.value.trim() : "";
+
       const submittedText = fields
         .map(field => {
           const value = field.value.trim();
 
           if (!value) return null;
 
-          return `${field.name || field.id || "Message"}: ${value}`;
+          const label =
+            field.name === "message" || field.name === "feedback" ? "Feedback" :
+            field.name === "phone" ? "Phone" :
+            field.name || field.id || "Field";
+
+          return `${label}: ${value}`;
         })
         .filter(Boolean)
         .join("\n");
@@ -39,7 +54,11 @@ document.addEventListener("DOMContentLoaded", () => {
           },
           body: JSON.stringify({
             text: submittedText,
-            form: form.id || "Website form"
+            form: form.id || "Website form",
+            fields: {
+              phone,
+              feedback
+            }
           })
         });
 
@@ -54,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
           status.style.color = "#22c55e";
         }
 
-        form.reset();
+        window.location.href = "fetching.html";
 
       } catch (error) {
         console.error(error);
